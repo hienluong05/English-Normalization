@@ -45,7 +45,6 @@ _abbreviations = [(re.compile('\\b%s\\.' % x[0], re.IGNORECASE), x[1]) for x in 
   ('mrs', 'misess'),
   ('mr', 'mister'),
   ('dr', 'doctor'),
-  ('st', 'saint'),
   ('co', 'company'),
   ('jr', 'junior'),
   ('maj', 'major'),
@@ -64,6 +63,10 @@ _abbreviations = [(re.compile('\\b%s\\.' % x[0], re.IGNORECASE), x[1]) for x in 
 
 
 def expand_abbreviations(text):
+  text = re.sub(r'\b(St|st)\.(?=\s+[A-Z])', 'Saint ', text)
+  text = re.sub(r'\b(St|st)\.', 'street ', text)
+  text = re.sub(r'%', ' percent', text)
+  
   for regex, replacement in _abbreviations:
     text = re.sub(regex, replacement, text)
   return text
@@ -103,8 +106,8 @@ def transliteration_cleaners(text):
 def english_cleaners(text):
   '''Pipeline for English text, including number and abbreviation expansion.'''
   text = convert_to_ascii(text)
+  text = expand_abbreviations(text)
   text = lowercase(text)
   text = expand_numbers(text)
-  text = expand_abbreviations(text)
   text = collapse_whitespace(text)
   return text
